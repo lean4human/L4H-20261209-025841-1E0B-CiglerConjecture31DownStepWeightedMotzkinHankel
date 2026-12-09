@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At length zero the path is empty exactly when the endpoint is the origin. At length one the only path to zero is horizontal and the only path to height one is an up step.",
+      "clause": "weighted-paths",
+      "conclusion": "The frozen recurrence evaluates the polynomial M in (3.1). The description as a finite weight sum and the recurrence describe the same polynomial by induction on length.",
+      "definitions": "The last step starts one height below, at the same height, or one height above the endpoint. Their weights 1, t and s account for the three summands. The recursion determines their sum uniquely.",
+      "dependencies": "The Laurent polynomial coefficient ring models t as the inner Polynomial.X and s as LaurentPolynomial.T 1. Recursion on ℕ encodes the initial values and the last-step decomposition of (3.1).",
+      "hypotheses": "The path condition in §1 remains in force in §3.1. Height zero excludes the incoming up step from height −1. Lean encodes that exclusion by a separate height-zero branch.",
+      "nonvacuity": "The first moments are M_(1,0)=t, M_(1,1)=1, and M_(2,0)=t²+s. The last includes the up-down path, so the down-step variable affects the counted weights.",
+      "quantifiers": "For each nonnegative length and terminal height, the paper counts every path from the origin that remains in the upper half-plane. Lean recurses on length and defines the value at every natural terminal height.",
+      "scope_and_credit": "The weights and boundary rules come from Johann Cigler’s §1 and §3.1, specifically the path definition on p. 1, (3.1) on p. 10 and the ensuing initial conditions on p. 11.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At size zero the determinant is the empty determinant and binomial(0,2)=0. At size one the normalization is also one and the matrix has the single entry M_(m,k).",
+      "clause": "normalized-hankel",
+      "conclusion": "The determinant times s raised to −binomial(n,2) is S_m^(k)(n,t,s) in (3.5), including the explicitly normalized value one at size zero.",
+      "definitions": "The Hankel entry at i,j is the length-(m+i+j) moment for the same terminal height k. Multiplication by the Laurent monomial of exponent −binomial(n,2) implements the stated normalization.",
+      "dependencies": "Mathlib supplies Matrix.det, the empty determinant convention and the Laurent monomial multiplication. The moment function is the recursive definition checked against (3.1).",
+      "hypotheses": "The normalization uses powers of the independent down-step weight s. The Laurent coefficient ring makes s a unit and represents the displayed quotients exactly.",
+      "nonvacuity": "For k=m=0 and n=2 the determinant of the moments 1, t and t²+s is s. Its normalized value is one, consistent with (3.3) and the unit constant term of the generating series.",
+      "quantifiers": "For every natural column k, shift m and determinant size n, the indices i and j each range over Fin n. The series later includes all such sizes starting from zero.",
+      "scope_and_credit": "The normalization and empty value follow Johann Cigler’s (3.5) and the line below it on p. 11. The paper separately gives the height-zero, shift-zero evaluation in (3.3).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With k=0, r=0 the factor is 1−y. With k=0, r=1 it is 1−ty+sy². For the even-shift middle factor, the denominator explicitly selects the first branch.",
+      "clause": "weighted-factors",
+      "conclusion": "For r>0 the polynomial has terms of degrees 0, k+1 and 2(k+1) as in (3.9). At r=0 it is the specified single factor with coefficient −(−1)^c s^(-c).",
+      "definitions": "The roots sum to t and have product s. Their r-th power sum starts with 2 and t and satisfies the recurrence in Cigler31.lucas, which expresses it entirely in the coefficient ring.",
+      "dependencies": "The equivalence follows by expanding the root factors in (3.9) and using (3.7)–(3.8). Polynomial.C and LaurentPolynomial.T implement the appropriate coefficient inclusions and monomials.",
+      "hypotheses": "Writing c=binomial(k+1,2), the inverse of (−s)^c is (−1)^c s^(-c). The product of the two coefficients at y^(k+1) is s^(r−2c), with 2c=k(k+1).",
+      "nonvacuity": "The factors have constant coefficient one and the leading term of each branch has a unit coefficient in the Laurent ring. This makes their respective degrees k+1 and 2(k+1).",
+      "quantifiers": "For each natural column k and all second indices r, define the factor polynomial at y. The piecewise definition assigns a single factor to r=0 and two conjugate factors to r>0.",
+      "scope_and_credit": "Johann Cigler gives the roots, Lucas power sums and the two factor branches together on p. 11 in (3.7)–(3.9). The recurrence in Lean implements that same root sum.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For m=0 only j=0 occurs and r=0. If m is even, the final j similarly has r=0. If m is odd, the least second index is k+1 and all factors use the positive-index branch.",
+      "clause": "series-identity",
+      "conclusion": "The product of the denominator and the normalized determinant series is the image of the polynomial numerator. Multiplying by the formal inverse gives precisely the displayed identity (3.10).",
+      "definitions": "The factor at j uses r=(k+1)(m−2j) and y=s^j x and is raised to 1+j(m−j). The bounds on j ensure natural subtraction agrees with integer subtraction in these indices.",
+      "dependencies": "This uses the normalized Hankel series and weighted factors checked against (3.5) and (3.9). PowerSeries.mk forms the series and polynomial coercion retains each coefficient.",
+      "hypotheses": "The independent coefficients t and s are formal and s is invertible. Every factor has constant term one, which makes multiplication by the denominator reversible in formal power series.",
+      "nonvacuity": "The denominator and the determinant series both have constant coefficient one, so U is nonzero. At k=m=0 the displayed series is the geometric series with denominator 1−x.",
+      "quantifiers": "For every natural k and m a polynomial U serves as the numerator, and equality is for the entire series over all n≥0. Each j between zero and floor(m/2), inclusive, occurs in the product.",
+      "scope_and_credit": "Johann Cigler states (3.10) in §3.1 p. 12. Conjecture 1.3 is the predecessor with unit down weight and positive columns. Conjectures 3.2 and 3.3 use unrestricted paths and different moments.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The degree is zero at zero shift, and the numerator is then 1. It is k at shift one, giving degree zero at k=0. For column zero it reduces to binomial(m+1,3).",
+      "clause": "exact-degree",
+      "conclusion": "The expression in the target agrees term by term with the formula after (3.10). It demands equality of the degree to the binomial expression and captures both vanishing above it and a nonzero leading coefficient.",
+      "definitions": "The binomial sum uses the natural binomial convention in the source. Polynomial.natDegree is the largest exponent with nonzero coefficient here since the numerator has constant coefficient one.",
+      "dependencies": "The source is the line following (3.10). Lean’s Mathlib degree applies to polynomials over the Laurent coefficient ring. The formal series identity supplies the numerator constant coefficient.",
+      "hypotheses": "The degree is taken before specializing t or s. Existence of the numerator in the product identity fixes its coefficients, so there is no freedom to change its degree.",
+      "nonvacuity": "The equality of constant coefficients implies that U is nonzero even in cases where natDegree is zero. Thus the apparent overlap of the natural degree of zero and a nonzero constant causes no ambiguity.",
+      "quantifiers": "For every pair of natural indices k,m the precise x-degree is a property of the same polynomial U as in the identity. The quantification includes m=0 and k=0.",
+      "scope_and_credit": "Cigler’s formula determines the exact degree for §3.1. The symmetry and positive coefficient requirements belong to Conjecture 3.3, and denominator coprimality is a separate dossier question.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "cc3850c3b1304b90c367d96b1e07c094721d10eef394666d2cef2b8cb432fee9",
+  "repository": "lean4human/L4H-20261209-025841-1E0B-CiglerConjecture31DownStepWeightedMotzkinHankel",
+  "reviewer_operation": "site-review-jLWGoNfo3tjNjaXu6_00eqZW5kVEsFRr4UbG4eHLX_0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript and Lean target preserve the full numbered statement at (3.10), the exact degree immediately below it and all definitions from §3.1. The identity is formal in x with t and s indeterminate. It applies to every nonnegative k and m, including the explicit size-zero coefficient. The numerator conditions of §3.2 apply to a different sequence of moments.",
+  "source_digest": "e1f9252502cc231350cfe841cb7388056dba8ff77a2d2a1e739835044243afca",
+  "target_id": "proposition"
+}
