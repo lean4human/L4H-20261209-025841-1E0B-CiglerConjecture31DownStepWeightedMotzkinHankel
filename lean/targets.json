@@ -24,6 +24,30 @@
           "value": "该恒等式为具有独立下步权重的 Motzkin 三角阵各列的移位 Hankel 级数给出统一的分母和精确的分子次数。"
         }
       },
+      "review": {
+        "boundary_cases": "For k = m = 0, the denominator is 1 − x and U = 1. For m = 0 and all k, the lone factor is A_{k,0} and the prescribed degree is zero. For k = 0 and m = 1 the factor is 1 − tx + sx² and U = 1. Size zero is the empty determinant. At even m the last j uses the r = 0 factor. All factors for odd m have r > 0.",
+        "correspondence": {
+          "conclusion": "For every k and m there is a numerator U whose formal series equals the product of the given denominator and the normalized determinant series, and U has exactly the stated x-degree.",
+          "correspondence": "Finset.range (m / 2 + 1) includes both endpoints of the product. Each factor is evaluated at s^j x. Its constant term is 1, so the product form in Lean is equivalent to the fraction in (3.10). The constant term of U is 1 because the determinant at n = 0 is 1.",
+          "definitions": "The definition of Cigler31.motzkin is the incoming-step recurrence with weights 1, t and s. Cigler31.normalized uses entries M_{m+i+j,k,s}(t) and multiplies the determinant by s^(-binomial(n,2)). The Lucas recurrence follows from z² − tz + s. Cigler31.factor implements both cases of (3.9).",
+          "hypotheses": "The indices k, m and n are nonnegative integers. The indeterminates t and s are independent and s is invertible in the Laurent coefficient ring prescribed by the normalization. The variable x is formal.",
+          "reviewer": "site-review-jLWGoNfo3tjNjaXu6_00eqZW5kVEsFRr4UbG4eHLX_0",
+          "scope": "The assertion includes zero shift and column zero, all nonnegative sizes and the even-m central factor. Conjectures 3.2 and 3.3 in §3.2 use unrestricted lattice paths. Coprimality is a separate question in the TrureTuring dossiers.",
+          "source_statement": "Johann Cigler, arXiv:2204.09910v4, §3.1, p. 12, Conjecture 3.1, (3.10) and the exact degree stated immediately below it. The definitions are on pp. 10–11 in (3.1)–(3.9)."
+        },
+        "dependencies": "The frozen Lean target uses Mathlib for the Laurent polynomial ring, the determinant and formal series. Definitions (3.1), (3.5), (3.8) and (3.9) supply the mathematical inputs.",
+        "domains": "The indices k, m and n are nonnegative integers. The indeterminates t and s are independent and s is invertible in the Laurent coefficient ring prescribed by the normalization. The variable x is formal.",
+        "evidence": {
+          "audit_sha256": "dbcb81bab857d26b7a46e6a892c0ec67af1ba7fa855990770e9f16e0c3e829af",
+          "owner_pull_request": 1,
+          "proposal_sha256": "cc3850c3b1304b90c367d96b1e07c094721d10eef394666d2cef2b8cb432fee9"
+        },
+        "nonvacuity": "The denominator and normalized series each have constant coefficient 1. The numerator therefore has constant coefficient 1, giving the ordinary polynomial degree even at degree zero.",
+        "preparer": "site-publication-2751722423b3fa406293a537a0bdaa94baa09c08",
+        "reviewer": "site-review-jLWGoNfo3tjNjaXu6_00eqZW5kVEsFRr4UbG4eHLX_0",
+        "source_sha256": "e1f9252502cc231350cfe841cb7388056dba8ff77a2d2a1e739835044243afca",
+        "target_digest": "560f663eb2baf088f09973e036d9e79ba3aa9fe889ae21c6240e64643c285e32"
+      },
       "source": {
         "authors": [
           "Johann Cigler"
@@ -34,7 +58,7 @@
         "revision": "2751722423b3fa406293a537a0bdaa94baa09c08",
         "sha256": "e1f9252502cc231350cfe841cb7388056dba8ff77a2d2a1e739835044243afca"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "560f663eb2baf088f09973e036d9e79ba3aa9fe889ae21c6240e64643c285e32"
     }
   }

@@ -1,0 +1,99 @@
+{
+  "clauses": [
+    {
+      "excerpt": "M_{\\ell,k,s}(t)=M_{\\ell-1,k-1,s}(t)+tM_{\\ell-1,k,s}(t)+sM_{\\ell-1,k+1,s}(t).",
+      "id": "weighted-paths",
+      "lean_fragment": "noncomputable def Cigler31.motzkin : ℕ → ℕ → Cigler31.Coeff\n  | 0, k => if k = 0 then 1 else 0\n  | n + 1, 0 => horizontal * motzkin n 0 + downPower 1 * motzkin n 1\n  | n + 1, k + 1 =>\n      motzkin n k + horizontal * motzkin n (k + 1) + downPower 1 * motzkin n (k + 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "s^{-\\binom n2}\\det\\bigl(M_{m+i+j,k,s}(t)\\bigr)_{0\\le i,j<n}",
+      "id": "normalized-hankel",
+      "lean_fragment": "noncomputable def Cigler31.normalized (k m n : ℕ) : Cigler31.Coeff :=\n  downPower (-((n.choose 2 : ℕ) : ℤ)) *\n    (Matrix.of fun i j : Fin n => motzkin (m + i.val + j.val) k).det",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A_{k,0}(y,t,s)=1-\\frac{y^{k+1}}{(-s)^{c_k}}",
+      "id": "weighted-factors",
+      "lean_fragment": "noncomputable def Cigler31.lucas : ℕ → Cigler31.Coeff\n  | 0 => 2\n  | 1 => horizontal\n  | r + 2 => horizontal * lucas (r + 1) - downPower 1 * lucas r\n\n/-- Both branches of (3.9), evaluated at y. -/\nnoncomputable def Cigler31.factor (k r : ℕ) (y : Polynomial Cigler31.Coeff) :\n    Polynomial Cigler31.Coeff :=\n  let invSignWeight : Cigler31.Coeff :=\n    (-1) ^ (k + 1).choose 2 * downPower (-(((k + 1).choose 2 : ℕ) : ℤ))\n  if r = 0 then 1 - C invSignWeight * y ^ (k + 1)\n  else\n    1 - C (invSignWeight * lucas r) * y ^ (k + 1) +\n      C (downPower ((r : ℤ) - (k : ℤ) * (k + 1))) * y ^ (2 * (k + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A_{k,(k+1)(m-2j)}(s^j x,t,s)^{\\,1+j(m-j)}",
+      "id": "series-identity",
+      "lean_fragment": "noncomputable def Cigler31.denominator (k m : ℕ) : Polynomial Cigler31.Coeff :=\n  ∏ j ∈ Finset.range (m / 2 + 1),\n    factor k ((k + 1) * (m - 2 * j)) (C (downPower (j : ℤ)) * X) ^ (1 + j * (m - j))\n\n/-- Cigler's Conjecture 3.1, equation (3.10) and its exact numerator degree. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k m : ℕ, ∃ U : Polynomial Cigler31.Coeff,\n    (U : PowerSeries Cigler31.Coeff) =\n      (Cigler31.denominator k m : PowerSeries Cigler31.Coeff) *\n        PowerSeries.mk (Cigler31.normalized k m) ∧\n    U.natDegree = (m + 1).choose 3 + k * (m.choose 1 + m.choose 2 + m.choose 3)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\deg_x U_m^{(k)}(x,t,s)\n=\\binom{m+1}{3}+k\\left(\\binom m1+\\binom m2+\\binom m3\\right)?",
+      "id": "exact-degree",
+      "lean_fragment": "U.natDegree = (m + 1).choose 3 + k * (m.choose 1 + m.choose 2 + m.choose 3)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2751722423b3fa406293a537a0bdaa94baa09c08",
+  "reading": {
+    "en": {
+      "contribution": "This target records the weighted series identity and exact numerator degree in (3.10) over ℤ[t,s,s⁻¹], including column zero and shift zero.",
+      "credit": "Johann Cigler proposed the weighted conjecture in the fixed arXiv revision of 22 June 2022. Cigler and Christian Krattenthaler are credited in the paper for the unit-weight zero-shift formula used in (1.26). The fixed TrureTuring declaration CiglerMotzkinColumn.result supplies the positive-shift unit-weight result for all k ≥ 0.",
+      "motivation": "Cigler extends the unit-down-weight Motzkin-column Hankel series to a separate down-step weight and normalizes the determinant by a power of that weight.",
+      "statement": "For every pair of nonnegative integers $k,m$, does there exist a polynomial $U_m^{(k)}(x,t,s)\\in\\mathbb Z[t,s,s^{-1}][x]$ such that\n$$\n\\sum_{n\\ge0}S_m^{(k)}(n,t,s)x^n\n=\n\\frac{U_m^{(k)}(x,t,s)}\n{\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n A_{k,(k+1)(m-2j)}(s^j x,t,s)^{\\,1+j(m-j)}}\n$$\nand\n$$\n\\deg_x U_m^{(k)}(x,t,s)\n=\\binom{m+1}{3}+k\\left(\\binom m1+\\binom m2+\\binom m3\\right)?\n$$\n\nEach displayed denominator factor has constant term $1$, so the quotient is taken in the ring of formal power series in $x$. For even $m$ the factor at $j=m/2$ uses $A_{k,0}$. For odd $m$ every factor uses the branch with positive second index. The displayed denominator has degree $(k+1)\\left(m+1+\\binom{m+1}{3}\\right)$ in $x$. The exact numerator degree is taken with $t,s$ indeterminate. The constant coefficient of the numerator is $1$ by the identity.",
+      "title": "Cigler’s Conjecture 3.1 on Hankel series of Motzkin paths weighted by down steps"
+    },
+    "zh": {
+      "contribution": "本题在 ℤ[t,s,s⁻¹] 上登记式 (3.10) 的加权形式级数恒等式与精确分子次数，包含第零列和零移位。",
+      "credit": "Johann Cigler 在 2022 年 6 月 22 日的 arXiv v4 提出这一加权猜想。式 (1.26) 的单位下步权重零移位公式源于 Cigler 与 Christian Krattenthaler 的定理 1。固定版本的 TrureTuring 声明 CiglerMotzkinColumn.result 处理单位下步权重下的所有列与正移位。",
+      "motivation": "Cigler 为 Motzkin 三角阵引入独立的下步权重，并用该权重的幂归一化各列的 Hankel 行列式。",
+      "statement": "对每一对非负整数 $k,m$，是否存在多项式 $U_m^{(k)}(x,t,s)\\in\\mathbb Z[t,s,s^{-1}][x]$，使得\n$$\n\\sum_{n\\ge0}S_m^{(k)}(n,t,s)x^n\n=\n\\frac{U_m^{(k)}(x,t,s)}\n{\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n A_{k,(k+1)(m-2j)}(s^j x,t,s)^{\\,1+j(m-j)}}\n$$\n且\n$$\n\\deg_x U_m^{(k)}(x,t,s)\n=\\binom{m+1}{3}+k\\left(\\binom m1+\\binom m2+\\binom m3\\right)?\n$$\n\n所示分母的每个因子常数项均为 $1$，故分式在关于 $x$ 的形式幂级数环中解释。$m$ 为偶数时，$j=m/2$ 对应的因子使用 $A_{k,0}$。$m$ 为奇数时，所有因子使用第二个指标为正的分支。所示分母的次数为 $(k+1)\\left(m+1+\\binom{m+1}{3}\\right)$，以 $x$ 为变量。分子的精确次数在 $t,s$ 为不定元时取值。由等式可知分子的常数项为 $1$。",
+      "title": "Cigler 猜想 3.1：下步加权 Motzkin 路径的 Hankel 级数"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-025841-1E0B-CiglerConjecture31DownStepWeightedMotzkinHankel",
+  "review_scope": {
+    "boundary_cases": "For k = m = 0, the denominator is 1 − x and U = 1. For m = 0 and all k, the lone factor is A_{k,0} and the prescribed degree is zero. For k = 0 and m = 1 the factor is 1 − tx + sx² and U = 1. Size zero is the empty determinant. At even m the last j uses the r = 0 factor. All factors for odd m have r > 0.",
+    "correspondence": {
+      "conclusion": "For every k and m there is a numerator U whose formal series equals the product of the given denominator and the normalized determinant series, and U has exactly the stated x-degree.",
+      "correspondence": "Finset.range (m / 2 + 1) includes both endpoints of the product. Each factor is evaluated at s^j x. Its constant term is 1, so the product form in Lean is equivalent to the fraction in (3.10). The constant term of U is 1 because the determinant at n = 0 is 1.",
+      "definitions": "The definition of Cigler31.motzkin is the incoming-step recurrence with weights 1, t and s. Cigler31.normalized uses entries M_{m+i+j,k,s}(t) and multiplies the determinant by s^(-binomial(n,2)). The Lucas recurrence follows from z² − tz + s. Cigler31.factor implements both cases of (3.9).",
+      "hypotheses": "The indices k, m and n are nonnegative integers. The indeterminates t and s are independent and s is invertible in the Laurent coefficient ring prescribed by the normalization. The variable x is formal.",
+      "reviewer": "site-review-jLWGoNfo3tjNjaXu6_00eqZW5kVEsFRr4UbG4eHLX_0",
+      "scope": "The assertion includes zero shift and column zero, all nonnegative sizes and the even-m central factor. Conjectures 3.2 and 3.3 in §3.2 use unrestricted lattice paths. Coprimality is a separate question in the TrureTuring dossiers.",
+      "source_statement": "Johann Cigler, arXiv:2204.09910v4, §3.1, p. 12, Conjecture 3.1, (3.10) and the exact degree stated immediately below it. The definitions are on pp. 10–11 in (3.1)–(3.9)."
+    },
+    "dependencies": "The frozen Lean target uses Mathlib for the Laurent polynomial ring, the determinant and formal series. Definitions (3.1), (3.5), (3.8) and (3.9) supply the mathematical inputs.",
+    "domains": "The indices k, m and n are nonnegative integers. The indeterminates t and s are independent and s is invertible in the Laurent coefficient ring prescribed by the normalization. The variable x is formal.",
+    "nonvacuity": "The denominator and normalized series each have constant coefficient 1. The numerator therefore has constant coefficient 1, giving the ordinary polynomial degree even at degree zero.",
+    "preparer": "site-publication-2751722423b3fa406293a537a0bdaa94baa09c08",
+    "reviewer": "site-review-jLWGoNfo3tjNjaXu6_00eqZW5kVEsFRr4UbG4eHLX_0",
+    "source_sha256": "e1f9252502cc231350cfe841cb7388056dba8ff77a2d2a1e739835044243afca",
+    "target_digest": "560f663eb2baf088f09973e036d9e79ba3aa9fe889ae21c6240e64643c285e32"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Johann Cigler"
+    ],
+    "locator": "arXiv:2204.09910v4, §3.1, p. 12, Conjecture 3.1, equation (3.10) and the exact numerator degree that follows.",
+    "path": "README.md",
+    "prior_credit": "Johann Cigler posed the weighted conjecture. The same paper gives the k=0, m=0 and k=0, m=1 base formulas in (3.3) and (3.6). Its equation (1.26), credited to Cigler and Krattenthaler, is the unweighted zero-shift formula. The fixed TrureTuring theorem CiglerMotzkinColumn.result proves the unit-down-weight formula and exact degree for every k and positive m. The Lean4Human proof prepared for Conjecture 3.1 transports the positive-shift result along s=u², t↦t/u and x↦u^(m−k)x, and proves the zero-shift input using (1.26) and the fixed orthogonal-polynomial lemmas.",
+    "revision": "2751722423b3fa406293a537a0bdaa94baa09c08",
+    "sha256": "e1f9252502cc231350cfe841cb7388056dba8ff77a2d2a1e739835044243afca"
+  },
+  "source_digest": "e1f9252502cc231350cfe841cb7388056dba8ff77a2d2a1e739835044243afca",
+  "sources": {
+    "README.md": {
+      "sha256": "e1f9252502cc231350cfe841cb7388056dba8ff77a2d2a1e739835044243afca"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Polynomial.Laurent\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.RingTheory.PowerSeries.Basic\n\nopen Polynomial\n\n/-- Coefficients in ℤ[t,s,s⁻¹], with t the inner polynomial variable. -/\nabbrev Cigler31.Coeff := LaurentPolynomial (Polynomial ℤ)\n\nnoncomputable def Cigler31.horizontal : Cigler31.Coeff := LaurentPolynomial.C X\n\n/-- The Laurent monomial sᵃ, for positive, zero, and negative exponents. -/\nnoncomputable def Cigler31.downPower (a : ℤ) : Cigler31.Coeff := LaurentPolynomial.T a\n\n/-- Equation (3.1) at nonnegative heights. The first summand is absent at height zero. -/\nnoncomputable def Cigler31.motzkin : ℕ → ℕ → Cigler31.Coeff\n  | 0, k => if k = 0 then 1 else 0\n  | n + 1, 0 => horizontal * motzkin n 0 + downPower 1 * motzkin n 1\n  | n + 1, k + 1 =>\n      motzkin n k + horizontal * motzkin n (k + 1) + downPower 1 * motzkin n (k + 2)\n\n/-- Equation (3.5). The empty determinant gives Sₘ⁽ᵏ⁾(0,t,s) = 1. -/\nnoncomputable def Cigler31.normalized (k m n : ℕ) : Cigler31.Coeff :=\n  downPower (-((n.choose 2 : ℕ) : ℤ)) *\n    (Matrix.of fun i j : Fin n => motzkin (m + i.val + j.val) k).det\n\n/-- Equation (3.8), in the equivalent recurrence L₀ = 2, L₁ = t, Lᵣ₊₂ = tLᵣ₊₁ − sLᵣ. -/\nnoncomputable def Cigler31.lucas : ℕ → Cigler31.Coeff\n  | 0 => 2\n  | 1 => horizontal\n  | r + 2 => horizontal * lucas (r + 1) - downPower 1 * lucas r\n\n/-- Both branches of (3.9), evaluated at y. -/\nnoncomputable def Cigler31.factor (k r : ℕ) (y : Polynomial Cigler31.Coeff) :\n    Polynomial Cigler31.Coeff :=\n  let invSignWeight : Cigler31.Coeff :=\n    (-1) ^ (k + 1).choose 2 * downPower (-(((k + 1).choose 2 : ℕ) : ℤ))\n  if r = 0 then 1 - C invSignWeight * y ^ (k + 1)\n  else\n    1 - C (invSignWeight * lucas r) * y ^ (k + 1) +\n      C (downPower ((r : ℤ) - (k : ℤ) * (k + 1))) * y ^ (2 * (k + 1))\n\n/-- The full prescribed denominator in (3.10). -/\nnoncomputable def Cigler31.denominator (k m : ℕ) : Polynomial Cigler31.Coeff :=\n  ∏ j ∈ Finset.range (m / 2 + 1),\n    factor k ((k + 1) * (m - 2 * j)) (C (downPower (j : ℤ)) * X) ^ (1 + j * (m - j))\n\n/-- Cigler's Conjecture 3.1, equation (3.10) and its exact numerator degree. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k m : ℕ, ∃ U : Polynomial Cigler31.Coeff,\n    (U : PowerSeries Cigler31.Coeff) =\n      (Cigler31.denominator k m : PowerSeries Cigler31.Coeff) *\n        PowerSeries.mk (Cigler31.normalized k m) ∧\n    U.natDegree = (m + 1).choose 3 + k * (m.choose 1 + m.choose 2 + m.choose 3)\n",
+    "state": "preparing",
+    "target_digest": "560f663eb2baf088f09973e036d9e79ba3aa9fe889ae21c6240e64643c285e32"
+  },
+  "target_id": "proposition"
+}
