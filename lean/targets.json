@@ -9,5 +9,33 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-025841-1E0B-CiglerConjecture31DownStepWeightedMotzkinHankel",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every pair of nonnegative integers $k,m$, does there exist a polynomial $U_m^{(k)}(x,t,s)\\in\\mathbb Z[t,s,s^{-1}][x]$ such that\n$$\n\\sum_{n\\ge0}S_m^{(k)}(n,t,s)x^n\n=\n\\frac{U_m^{(k)}(x,t,s)}\n{\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n A_{k,(k+1)(m-2j)}(s^j x,t,s)^{\\,1+j(m-j)}}\n$$\nand\n$$\n\\deg_x U_m^{(k)}(x,t,s)\n=\\binom{m+1}{3}+k\\left(\\binom m1+\\binom m2+\\binom m3\\right)?\n$$\n\nEach displayed denominator factor has constant term $1$, so the quotient is taken in the ring of formal power series in $x$. For even $m$ the factor at $j=m/2$ uses $A_{k,0}$. For odd $m$ every factor uses the branch with positive second index. The displayed denominator has degree $(k+1)\\left(m+1+\\binom{m+1}{3}\\right)$ in $x$. The exact numerator degree is taken with $t,s$ indeterminate. The constant coefficient of the numerator is $1$ by the identity.",
+          "title": "Cigler’s Conjecture 3.1 on Hankel series of Motzkin paths weighted by down steps",
+          "value": "The identity would give a uniform denominator and exact numerator degree for every shifted Hankel series of a Motzkin-triangle column with an independent down-step weight."
+        },
+        "zh": {
+          "statement": "对每一对非负整数 $k,m$，是否存在多项式 $U_m^{(k)}(x,t,s)\\in\\mathbb Z[t,s,s^{-1}][x]$，使得\n$$\n\\sum_{n\\ge0}S_m^{(k)}(n,t,s)x^n\n=\n\\frac{U_m^{(k)}(x,t,s)}\n{\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n A_{k,(k+1)(m-2j)}(s^j x,t,s)^{\\,1+j(m-j)}}\n$$\n且\n$$\n\\deg_x U_m^{(k)}(x,t,s)\n=\\binom{m+1}{3}+k\\left(\\binom m1+\\binom m2+\\binom m3\\right)?\n$$\n\n所示分母的每个因子常数项均为 $1$，故分式在关于 $x$ 的形式幂级数环中解释。$m$ 为偶数时，$j=m/2$ 对应的因子使用 $A_{k,0}$。$m$ 为奇数时，所有因子使用第二个指标为正的分支。所示分母的次数为 $(k+1)\\left(m+1+\\binom{m+1}{3}\\right)$，以 $x$ 为变量。分子的精确次数在 $t,s$ 为不定元时取值。由等式可知分子的常数项为 $1$。",
+          "title": "Cigler 猜想 3.1：下步加权 Motzkin 路径的 Hankel 级数",
+          "value": "该恒等式为具有独立下步权重的 Motzkin 三角阵各列的移位 Hankel 级数给出统一的分母和精确的分子次数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Johann Cigler"
+        ],
+        "locator": "arXiv:2204.09910v4, §3.1, p. 12, Conjecture 3.1, equation (3.10) and the exact numerator degree that follows.",
+        "path": "README.md",
+        "prior_credit": "Johann Cigler posed the weighted conjecture. The same paper gives the k=0, m=0 and k=0, m=1 base formulas in (3.3) and (3.6). Its equation (1.26), credited to Cigler and Krattenthaler, is the unweighted zero-shift formula. The fixed TrureTuring theorem CiglerMotzkinColumn.result proves the unit-down-weight formula and exact degree for every k and positive m. The Lean4Human proof prepared for Conjecture 3.1 transports the positive-shift result along s=u², t↦t/u and x↦u^(m−k)x, and proves the zero-shift input using (1.26) and the fixed orthogonal-polynomial lemmas.",
+        "revision": "2751722423b3fa406293a537a0bdaa94baa09c08",
+        "sha256": "e1f9252502cc231350cfe841cb7388056dba8ff77a2d2a1e739835044243afca"
+      },
+      "state": "preparing",
+      "target_digest": "560f663eb2baf088f09973e036d9e79ba3aa9fe889ae21c6240e64643c285e32"
+    }
+  }
 }
